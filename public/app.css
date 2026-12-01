@@ -379,3 +379,5 @@ tr.row.anom { background: linear-gradient(90deg, rgba(117,102,160,.10), transpar
 @media (max-width: 640px) { .anl li { grid-template-columns: auto 1fr auto; } .anl .an-t { grid-column: 1 / -1; order: 4; } }
 .tab { white-space: nowrap; }
 @media (max-width: 1400px) { .now { display: none; } }
+
+.att .btn.gone { margin-left: auto; align-self: end; color: var(--ink-2); border-style: dashed; white-space: nowrap; }

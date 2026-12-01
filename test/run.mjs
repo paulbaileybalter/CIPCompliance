@@ -214,11 +214,16 @@ test('board import: a double-batch fill over consecutive days is one FV row (fir
   apply(db, plan);
   assert.deepEqual(db.fv.map((r) => r.brew).sort(), ['2026-11-12', '2026-11-25']);
 });
-test('board import: history is never altered by plan-change logic', () => {
+test('board import: a past planned brew dropped from the board is removed; past rows with data are kept', () => {
   const db = emptyDb();
   db.fv.push({ id: 'h', fv: 5, cip: '', sip: '', brew: '2026-11-03', recipe: 'OLD', note: '', bsrc: 'board' });
+  db.fv.push({ id: 'k', fv: 6, cip: '2026-11-02', sip: '2026-11-02', brew: '2026-11-03', recipe: 'KEPT', note: '', bsrc: 'board' });
+  db.bbt.push({ id: 'b', bbt: 3, acidCip: '', acidCount: null, transfer: '2026-11-04', fromFv: 5, batch: 'X', note: '', tsrc: 'board' });
+  db.bbt.push({ id: 'c', bbt: 4, acidCip: '2026-11-03', acidCount: 2, transfer: '2026-11-04', fromFv: 6, batch: 'Y', note: '', tsrc: 'board' });
   const plan = planBoardImport(db, { weeks: [week('2026-11-02', [])], warnings: [] }, { from: FROM, today: T });
-  assert.equal(plan.ops.length, 0);
+  apply(db, plan);
+  assert.deepEqual(db.fv.map((r) => r.id), ['k']);
+  assert.deepEqual(db.bbt.map((r) => r.id), ['c']);
 });
 test('board import: two FVs into one BBT on a day is one BBT fill; open acid CIP attaches', () => {
   const db = emptyDb();
@@ -430,6 +435,9 @@ test('anomalies: odd rows are flagged even when compliant', () => {
     { id: 'q', bbt: 1, acidCip: acid, acidType: 'sip', acidCount: 2, transfer: '2026-03-03' } ] }, cfg, '2026-11-17').some((x) => x.id === 'p' && x.code === 'close');
   assert.equal(nx('2026-03-02'), false);        // next-day refill with an acid wash in between is fine
   assert.equal(nx(''), true);                   // ...without one it's flagged
+  const same = findAnomalies({ fv: [{ id: 's', fv: 9, cip: '2026-03-04', sip: '2026-03-04', brew: '2026-03-04', recipe: 'X' }],
+    bbt: [{ id: 't', bbt: 1, acidCip: '2026-03-04', acidSip: '2026-03-04', acidType: 'cip', acidCount: 0, transfer: '2026-03-04' }] }, cfg, '2026-11-17');
+  assert.equal(same.length, 0);                 // CIP/SIP on the brew or transfer day is fine
   assert.ok(!a.some((x) => x.id === 'x'));       // a clean row has nothing odd
 });
 

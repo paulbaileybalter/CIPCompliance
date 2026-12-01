@@ -203,6 +203,7 @@ function fvAttn({ r, s }, c) {
     <div class="att-f">
       <label><span>CIP</span>${dateCell('fv', r.id, 'cip', r.cip, `FV ${r.fv} CIP date`)}</label>
       <label><span>SIP</span>${dateCell('fv', r.id, 'sip', r.sip, `FV ${r.fv} SIP date`)}</label>
+      ${r.brew < c.today && r.bsrc === 'board' && !r.cip && !r.sip ? `<button class="btn small gone" type="button" data-act="del" data-t="fv" data-id="${r.id}" title="This brew was planned on the board but didn't happen. Remove it (you can undo).">Not brewed</button>` : ''}
     </div></div>`;
 }
 function bbtAttn({ r, s }, c) {
@@ -211,6 +212,7 @@ function bbtAttn({ r, s }, c) {
     <div class="att-f">
       <label><span>Date</span>${bbtDate(r)}</label>
       <label><span>Count</span>${countIn(r.id, r.acidCount, '', `BBT ${r.bbt} number of acid CIPs`)}</label>
+      ${r.transfer < c.today && r.tsrc === 'board' && !r.acidCip && (r.acidCount === null || r.acidCount === undefined || r.acidCount === '') ? `<button class="btn small gone" type="button" data-act="del" data-t="bbt" data-id="${r.id}" title="This transfer was planned on the board but didn't happen. Remove it (you can undo).">Not transferred</button>` : ''}
     </div></div>`;
 }
 

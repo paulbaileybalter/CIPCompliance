@@ -47,9 +47,9 @@ function planFv(existing, brews, ctx) {
   const wanted = new Set(brews.map((b) => `${b.fv}|${b.date}`));
   const free = (r) => !removed.has(r.id) && !claimed.has(r.id);
 
-  // The board is a plan: if a future brew that came from the board has moved or vanished, undo it.
+  // The board is a plan: if a brew that came from the board has moved or vanished, undo it.
   for (const r of recs) {
-    if (r.bsrc === 'board' && r.brew && r.brew >= ctx.today && r.brew >= ctx.rangeMin && r.brew <= ctx.rangeMax && !wanted.has(`${r.fv}|${r.brew}`)) {
+    if (r.bsrc === 'board' && r.brew && (r.brew >= ctx.today || !(r.cip || r.sip)) && r.brew >= ctx.rangeMin && r.brew <= ctx.rangeMax && !wanted.has(`${r.fv}|${r.brew}`)) {
       items.push({ fv: r.fv, date: r.brew, recipe: r.recipe, action: r.cip || r.sip ? 'detached' : 'removed' });
       if (r.cip || r.sip) { r.brew = ''; r.recipe = ''; r.bsrc = ''; touched.add(r.id); st.detached++; }
       else { removed.add(r.id); st.removed++; }
@@ -94,7 +94,7 @@ function planBbt(existing, transfers, ctx) {
   const manual = (r) => !!r.acidCip || r.acidCount !== null;
 
   for (const r of recs) {
-    if (r.tsrc === 'board' && r.transfer && r.transfer >= ctx.today && r.transfer >= ctx.rangeMin && r.transfer <= ctx.rangeMax && !wanted.has(`${r.bbt}|${r.transfer}`)) {
+    if (r.tsrc === 'board' && r.transfer && (r.transfer >= ctx.today || !manual(r)) && r.transfer >= ctx.rangeMin && r.transfer <= ctx.rangeMax && !wanted.has(`${r.bbt}|${r.transfer}`)) {
       items.push({ bbt: r.bbt, fv: r.fromFv, date: r.transfer, batch: r.batch, action: manual(r) ? 'detached' : 'removed' });
       if (manual(r)) { r.transfer = ''; r.fromFv = null; r.batch = ''; r.tsrc = ''; touched.add(r.id); st.detached++; }
       else { removed.add(r.id); st.removed++; }
